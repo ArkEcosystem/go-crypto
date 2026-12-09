@@ -82,12 +82,6 @@ func deserializeTypeSpecific(typeSpecificOffset int, transaction *Transaction) *
 		transaction = deserializeMultiPayment(typeSpecificOffset, transaction)
 	case TRANSACTION_TYPES.DelegateResignation:
 		transaction = deserializeDelegateResignation(typeSpecificOffset, transaction)
-	case TRANSACTION_TYPES.HtlcLock:
-		transaction = deserializeHtlcLock(typeSpecificOffset, transaction)
-	case TRANSACTION_TYPES.HtlcClaim:
-		transaction = deserializeHtlcClaim(typeSpecificOffset, transaction)
-	case TRANSACTION_TYPES.HtlcRefund:
-		transaction = deserializeHtlcRefund(typeSpecificOffset, transaction)
 	}
 
 	return transaction
@@ -240,68 +234,4 @@ func deserializeMultiPayment(typeSpecificOffset int, transaction *Transaction) *
 
 func deserializeDelegateResignation(typeSpecificOffset int, transaction *Transaction) *Transaction {
 	return transaction.ParseSignatures(typeSpecificOffset)
-}
-
-func deserializeHtlcLock(typeSpecificOffset int, transaction *Transaction) *Transaction {
-	o := typeSpecificOffset
-
-	transaction.Amount = FlexToshi(binary.LittleEndian.Uint64(transaction.Serialized[o:o + 8]))
-	o += 8
-
-	secretHash := HexEncode(transaction.Serialized[o:o + 32])
-	o += 32
-
-	expirationType := transaction.Serialized[o]
-	o++
-
-	expirationValue := binary.LittleEndian.Uint32(transaction.Serialized[o:o + 4])
-	o += 4
-
-	transaction.Asset = &TransactionAsset{
-		Lock: &HtlcLockAsset{
-			SecretHash: secretHash,
-			Expiration: &HtlcLockExpirationAsset{
-				Type: expirationType,
-				Value: expirationValue,
-			},
-		},
-	}
-
-	transaction.RecipientId, o = deserializeAddress(transaction.Serialized, o)
-
-	return transaction.ParseSignatures(o)
-}
-
-func deserializeHtlcClaim(typeSpecificOffset int, transaction *Transaction) *Transaction {
-	o := typeSpecificOffset
-
-	lockTransactionId := HexEncode(transaction.Serialized[o:o + 32])
-	o += 32
-
-	unlockSecret := HexEncode(transaction.Serialized[o:o + 32])
-	o += 32
-
-	transaction.Asset = &TransactionAsset{
-		Claim: &HtlcClaimAsset{
-			LockTransactionId: lockTransactionId,
-			UnlockSecret: unlockSecret,
-		},
-	}
-
-	return transaction.ParseSignatures(o)
-}
-
-func deserializeHtlcRefund(typeSpecificOffset int, transaction *Transaction) *Transaction {
-	o := typeSpecificOffset
-
-	lockTransactionId := HexEncode(transaction.Serialized[o:o + 32])
-	o += 32
-
-	transaction.Asset = &TransactionAsset{
-		Refund: &HtlcRefundAsset{
-			LockTransactionId: lockTransactionId,
-		},
-	}
-
-	return transaction.ParseSignatures(o)
 }

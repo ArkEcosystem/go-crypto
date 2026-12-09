@@ -17,9 +17,6 @@ var (
 		Ipfs: 5,
 		MultiPayment: 6,
 		DelegateResignation: 7,
-		HtlcLock: 8,
-		HtlcClaim: 9,
-		HtlcRefund: 10,
 	}
 	TRANSACTION_TYPE_GROUPS = &TransactionTypeGroups{
 		Test: 0,
@@ -34,9 +31,6 @@ var (
 		Ipfs: 500000000,
 		MultiPayment: 10000000,
 		DelegateResignation: 2500000000,
-		HtlcLock: 10000000,
-		HtlcClaim: 0,
-		HtlcRefund: 0,
 	}
 )
 
