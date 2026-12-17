@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+### Changed
+
+- **BREAKING:** `PrivateKey` and `PublicKey` now embed `secp256k1.PrivateKey` and `secp256k1.PublicKey` from `github.com/decred/dcrd/dcrec/secp256k1/v4` instead of the `btcec` types
+- **BREAKING:** ECDSA signatures must be strictly DER encoded to verify
+- Require Go 1.26 and update dependencies
+- Replace `github.com/hbakhtiyor/schnorr` with an internal implementation of the same Schnorr signature scheme
+- Use `github.com/btcsuite/btcd/btcutil/base58` instead of the archived `github.com/btcsuite/btcutil`
+
 ## 1.0.0 - 2020-02-11
 
 ### Added

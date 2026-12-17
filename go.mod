@@ -3,10 +3,9 @@ module github.com/arkEcosystem/go-crypto
 go 1.26.0
 
 require (
-	github.com/btcsuite/btcd v0.22.3
-	github.com/btcsuite/btcutil v1.0.3-0.20201208143702-a53e38424cce
+	github.com/btcsuite/btcd/btcutil v1.2.0
+	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.1
 	github.com/fatih/structs v1.1.0
-	github.com/hbakhtiyor/schnorr v0.1.0
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/crypto v0.62.0
 )

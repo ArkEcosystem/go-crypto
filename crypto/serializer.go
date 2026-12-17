@@ -14,7 +14,7 @@ import (
 	"log"
 	"strings"
 
-	b58 "github.com/btcsuite/btcutil/base58"
+	b58 "github.com/btcsuite/btcd/btcutil/base58"
 )
 
 func writeNumberAsByte(ser *bytes.Buffer, num interface{}, name string) {
