@@ -6,7 +6,7 @@ import (
 	"log"
 	"strings"
 
-	b58 "github.com/btcsuite/btcutil/base58"
+	b58 "github.com/btcsuite/btcd/btcutil/base58"
 )
 
 func Byte2Hex(data byte) string {
