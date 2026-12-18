@@ -30,12 +30,12 @@ func writeNumberAsByte(ser *bytes.Buffer, num interface{}, name string) {
 func (transaction *Transaction) serialize(includeSignature bool, includeSecondSignature bool, includeMultiSignatures bool) []byte {
 	ser := new(bytes.Buffer)
 
-    transaction.serializeHeader(ser)
-    transaction.serializeVendorField(ser)
-    transaction.serializeTypeSpecific(ser)
-    transaction.serializeSignatures(ser, includeSignature, includeSecondSignature, includeMultiSignatures)
+	transaction.serializeHeader(ser)
+	transaction.serializeVendorField(ser)
+	transaction.serializeTypeSpecific(ser)
+	transaction.serializeSignatures(ser, includeSignature, includeSecondSignature, includeMultiSignatures)
 
-    return ser.Bytes()
+	return ser.Bytes()
 }
 
 func (transaction *Transaction) serializeHeader(ser *bytes.Buffer) {
