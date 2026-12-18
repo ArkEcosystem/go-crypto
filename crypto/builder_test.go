@@ -293,3 +293,67 @@ func TestBuildTokenTransferRoundTrip(t *testing.T) {
 	assert.True(IsTokenTransfer(deserialized.Data))
 	assert.Equal(token, deserialized.To)
 }
+
+func TestBuildersRejectInvalidInput(t *testing.T) {
+	valid := testAddress(0x01)
+	invalid := "not-an-address"
+	one := big.NewInt(1)
+
+	for name, test := range map[string]struct {
+		build func() (*Transaction, error)
+		err   error
+	}{
+		"vote with invalid validator": {
+			func() (*Transaction, error) { return BuildVote(invalid) }, ErrAbiInvalidAddress,
+		},
+		"validator registration with invalid registrant": {
+			func() (*Transaction, error) { return BuildValidatorRegistration(testPassphrase, invalid, one) }, ErrInvalidProofOfPossession,
+		},
+		"validator update with invalid registrant": {
+			func() (*Transaction, error) { return BuildValidatorUpdate(testPassphrase, invalid) }, ErrInvalidProofOfPossession,
+		},
+		"multi-payment with invalid address": {
+			func() (*Transaction, error) { return BuildMultiPayment([]string{invalid}, []*big.Int{one}) }, ErrAbiInvalidAddress,
+		},
+		"evm call with invalid recipient": {
+			func() (*Transaction, error) { return BuildEvmCall(invalid, nil) }, ErrInvalidAddress,
+		},
+		"batch transfer with invalid token": {
+			func() (*Transaction, error) { return BuildBatchTransfer(invalid, []string{valid}, []*big.Int{one}) }, ErrAbiInvalidAddress,
+		},
+		"token approve with invalid token": {
+			func() (*Transaction, error) { return BuildTokenApprove(invalid, valid, one) }, ErrInvalidAddress,
+		},
+		"token approve with invalid spender": {
+			func() (*Transaction, error) { return BuildTokenApprove(valid, invalid, one) }, ErrAbiInvalidAddress,
+		},
+		"token approve with negative amount": {
+			func() (*Transaction, error) { return BuildTokenApprove(valid, valid, big.NewInt(-1)) }, ErrAbiNegativeUint,
+		},
+		"token transfer with invalid token": {
+			func() (*Transaction, error) { return BuildTokenTransfer(invalid, valid, one) }, ErrInvalidAddress,
+		},
+		"token transfer with invalid recipient": {
+			func() (*Transaction, error) { return BuildTokenTransfer(valid, invalid, one) }, ErrAbiInvalidAddress,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			transaction, err := test.build()
+
+			assert.ErrorIs(t, err, test.err)
+			assert.Nil(t, transaction)
+		})
+	}
+}
+
+func TestBuildBatchTransferMismatchedLengthsErrors(t *testing.T) {
+	_, err := BuildBatchTransfer(testAddress(0x01), []string{testAddress(0x02)}, []*big.Int{})
+
+	assert.EqualError(t, err, "crypto: batch transfer recipients and amounts must be the same length, got 1 and 0")
+}
+
+func TestBuildBatchTransferEmptyErrors(t *testing.T) {
+	_, err := BuildBatchTransfer(testAddress(0x01), []string{}, []*big.Int{})
+
+	assert.EqualError(t, err, "crypto: batch transfer requires at least one recipient")
+}

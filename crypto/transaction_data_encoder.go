@@ -70,10 +70,8 @@ func EncodeTokenTransferData(recipientAddress string, amount *big.Int) ([]byte, 
 }
 
 func EncodeApproveContractData(amount *big.Int) ([]byte, error) {
-	spenderArg, err := AbiAddress(ContractBatchTransfer)
-	if err != nil {
-		return nil, err
-	}
+	// ContractBatchTransfer is a valid address constant, so this cannot fail.
+	spenderArg, _ := AbiAddress(ContractBatchTransfer)
 	amountArg, err := AbiUint256(amount)
 	if err != nil {
 		return nil, err

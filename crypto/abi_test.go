@@ -244,3 +244,136 @@ func TestAbiDecodeInvalidOffsetErrors(t *testing.T) {
 	_, err = decoder.String(0)
 	assert.ErrorIs(err, ErrAbiInvalidOffset)
 }
+
+// abiTestCall builds call data for signature from raw words, so decoder error
+// paths can be exercised with malformed input that the encoder never produces.
+func abiTestCall(signature string, words ...[]byte) []byte {
+	data := append([]byte{}, AbiFunctionSelector(signature)...)
+	for _, word := range words {
+		data = append(data, word...)
+	}
+	return data
+}
+
+func TestAbiEncodeValueTooLargeErrors(t *testing.T) {
+	assert := assert.New(t)
+
+	tooLarge := new(big.Int).Lsh(big.NewInt(1), 256)
+
+	_, err := AbiUint256(tooLarge)
+	assert.ErrorIs(err, ErrAbiValueTooLarge)
+
+	_, err = AbiUint256Array([]*big.Int{big.NewInt(1), tooLarge})
+	assert.ErrorIs(err, ErrAbiValueTooLarge)
+}
+
+func TestAbiEncodeNilUintErrors(t *testing.T) {
+	assert := assert.New(t)
+
+	_, err := AbiUint256(nil)
+	assert.ErrorIs(err, ErrAbiNegativeUint)
+
+	_, err = AbiUint256Array([]*big.Int{nil})
+	assert.ErrorIs(err, ErrAbiNegativeUint)
+}
+
+func TestAbiEncodeAddressArrayInvalidAddressErrors(t *testing.T) {
+	_, err := AbiAddressArray([]string{testAddress(0x01), "not-an-address"})
+
+	assert.ErrorIs(t, err, ErrAbiInvalidAddress)
+}
+
+func TestAbiDecodeDataShorterThanSelectorErrors(t *testing.T) {
+	_, err := NewAbiDecoder([]byte{0x01, 0x02}, "vote(address)", 0)
+
+	assert.ErrorIs(t, err, ErrAbiUnexpectedEndOfData)
+}
+
+func TestAbiDecodeArgIndexOutOfRangeErrors(t *testing.T) {
+	assert := assert.New(t)
+	require := require.New(t)
+
+	arg, err := AbiAddress(testAddress(0x01))
+	require.NoError(err)
+
+	decoder, err := NewAbiDecoder(AbiEncodeFunctionCall("vote(address)", arg), "vote(address)", 1)
+	require.NoError(err)
+
+	for _, index := range []int{-1, 1} {
+		_, err = decoder.Address(index)
+		assert.ErrorIs(err, ErrAbiUnexpectedEndOfData)
+
+		_, err = decoder.Uint256(index)
+		assert.ErrorIs(err, ErrAbiUnexpectedEndOfData)
+
+		_, err = decoder.Bytes(index)
+		assert.ErrorIs(err, ErrAbiUnexpectedEndOfData)
+
+		_, err = decoder.AddressArray(index)
+		assert.ErrorIs(err, ErrAbiUnexpectedEndOfData)
+
+		_, err = decoder.Uint256Array(index)
+		assert.ErrorIs(err, ErrAbiUnexpectedEndOfData)
+	}
+}
+
+func TestAbiDecodeDynamicValueMissingLengthWordErrors(t *testing.T) {
+	assert := assert.New(t)
+	require := require.New(t)
+
+	// The offset points at the end of the data, so there is no length word.
+	data := abiTestCall("f(bytes)", abiEncodeSmallUintWord(abiWordLength))
+
+	decoder, err := NewAbiDecoder(data, "f(bytes)", 1)
+	require.NoError(err)
+
+	_, err = decoder.Bytes(0)
+	assert.ErrorIs(err, ErrAbiUnexpectedEndOfData)
+
+	_, err = decoder.AddressArray(0)
+	assert.ErrorIs(err, ErrAbiUnexpectedEndOfData)
+
+	_, err = decoder.Uint256Array(0)
+	assert.ErrorIs(err, ErrAbiUnexpectedEndOfData)
+}
+
+func TestAbiDecodeDynamicValueLengthBeyondDataErrors(t *testing.T) {
+	assert := assert.New(t)
+	require := require.New(t)
+
+	// The length word claims 2 items or bytes, but only one word follows it.
+	data := abiTestCall(
+		"f(bytes)",
+		abiEncodeSmallUintWord(abiWordLength),
+		abiEncodeSmallUintWord(2),
+		abiEncodeSmallUintWord(0),
+	)
+	data = data[:len(data)-abiWordLength+1]
+
+	decoder, err := NewAbiDecoder(data, "f(bytes)", 1)
+	require.NoError(err)
+
+	_, err = decoder.Bytes(0)
+	assert.ErrorIs(err, ErrAbiInvalidOffset)
+
+	_, err = decoder.AddressArray(0)
+	assert.ErrorIs(err, ErrAbiInvalidOffset)
+
+	_, err = decoder.Uint256Array(0)
+	assert.ErrorIs(err, ErrAbiInvalidOffset)
+}
+
+func TestAbiDecodeOffsetLargerThanInt64Errors(t *testing.T) {
+	require := require.New(t)
+
+	offset := make([]byte, abiWordLength)
+	for i := range offset {
+		offset[i] = 0xff
+	}
+
+	decoder, err := NewAbiDecoder(abiTestCall("f(bytes)", offset), "f(bytes)", 1)
+	require.NoError(err)
+
+	_, err = decoder.Bytes(0)
+	assert.ErrorIs(t, err, ErrAbiInvalidOffset)
+}

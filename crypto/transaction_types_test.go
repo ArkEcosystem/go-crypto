@@ -210,3 +210,27 @@ func TestDecodeTransactionArgsNoOpForUnrecognizedData(t *testing.T) {
 	assert.Empty(transaction.ValidatorPublicKey)
 	assert.Empty(transaction.PaymentAddresses)
 }
+
+func TestDecodeTransactionArgsInvalidDynamicArgumentErrors(t *testing.T) {
+	// The first offset points just past a two-word head, at an empty value;
+	// invalidOffset points far beyond the data.
+	validOffset := abiEncodeSmallUintWord(2 * abiWordLength)
+	invalidOffset := abiEncodeSmallUintWord(10_000)
+	emptyValue := abiEncodeSmallUintWord(0)
+
+	for name, data := range map[string][]byte{
+		"validator registration public key": abiTestCall(AbiSignatureRegisterValidator, invalidOffset, invalidOffset),
+		"validator registration proof":      abiTestCall(AbiSignatureRegisterValidator, validOffset, invalidOffset, emptyValue),
+		"validator update public key":       abiTestCall(AbiSignatureUpdateValidator, invalidOffset, invalidOffset),
+		"validator update proof":            abiTestCall(AbiSignatureUpdateValidator, validOffset, invalidOffset, emptyValue),
+		"username":                          abiTestCall(AbiSignatureRegisterUsername, invalidOffset),
+		"multi-payment addresses":           abiTestCall(AbiSignatureMultipayment, invalidOffset, invalidOffset),
+		"multi-payment amounts":             abiTestCall(AbiSignatureMultipayment, validOffset, invalidOffset, emptyValue),
+	} {
+		t.Run(name, func(t *testing.T) {
+			transaction := &Transaction{Data: data}
+
+			assert.ErrorIs(t, DecodeTransactionArgs(transaction), ErrAbiInvalidOffset)
+		})
+	}
+}

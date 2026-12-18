@@ -48,12 +48,10 @@ func dataHasSelector(data []byte, signature string) bool {
 }
 
 func applyVote(transaction *Transaction, decoder *AbiDecoder) error {
+	// NewAbiDecoder has already checked the vote argument is present.
 	vote, err := decoder.Address(0)
-	if err != nil {
-		return err
-	}
 	transaction.Vote = vote
-	return nil
+	return err
 }
 
 func applyUnvote(transaction *Transaction, _ *AbiDecoder) error {
@@ -179,9 +177,7 @@ func decodedApproveAmount(data []byte) (amount *big.Int, ok bool) {
 	if err != nil {
 		return nil, false
 	}
+	// NewAbiDecoder has already checked the amount argument is present.
 	amount, err = decoder.Uint256(1)
-	if err != nil {
-		return nil, false
-	}
-	return amount, true
+	return amount, err == nil
 }

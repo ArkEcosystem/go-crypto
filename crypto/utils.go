@@ -21,11 +21,18 @@ func HexEncode(data []byte) string {
 	return hex.EncodeToString(data)
 }
 
+// fatal and fatalf exit the program on input that cannot be handled. Tests
+// replace them to check those paths without exiting.
+var (
+	fatal  = log.Fatal
+	fatalf = log.Fatalf
+)
+
 func HexDecode(data string) []byte {
 	result, err := hex.DecodeString(data)
 
 	if err != nil {
-		log.Fatal(err.Error())
+		fatal(err.Error())
 	}
 
 	return result
@@ -35,7 +42,7 @@ func Base58CheckDecodeFatal(data string) []byte {
 	decoded, version, err := b58.CheckDecode(data)
 
 	if err != nil {
-		log.Fatal(err.Error())
+		fatal(err.Error())
 	}
 
 	return append([]byte{version}, decoded...)

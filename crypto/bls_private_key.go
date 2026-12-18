@@ -12,18 +12,19 @@ func (k *BLSPrivateKey) ToHex() string {
 }
 
 func (k *BLSPrivateKey) FromPassphrase(passphrase string) error {
-	seed := bip39.NewSeed(passphrase, "")
-
-	k.PrivateKey = blst.KeyGen(seed[:]).DeriveChildEip2333(0)
+	k.PrivateKey = blsSecretKeyFromPassphrase(passphrase)
 
 	return nil
 }
 
 func BLSPrivateKeyFromPassphrase(passphrase string) (*BLSPrivateKey, error) {
-	key := &BLSPrivateKey{}
-	err := key.FromPassphrase(passphrase)
-	if err != nil {
-		return nil, err
-	}
-	return key, nil
+	return &BLSPrivateKey{PrivateKey: blsSecretKeyFromPassphrase(passphrase)}, nil
+}
+
+// blsSecretKeyFromPassphrase derives the BLS key for passphrase, which cannot
+// fail: every passphrase gives a seed long enough for key generation.
+func blsSecretKeyFromPassphrase(passphrase string) *blst.SecretKey {
+	seed := bip39.NewSeed(passphrase, "")
+
+	return blst.KeyGen(seed[:]).DeriveChildEip2333(0)
 }

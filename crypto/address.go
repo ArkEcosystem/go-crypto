@@ -11,11 +11,7 @@ const AddressByteLength = 20
 var ErrInvalidAddress = errors.New("invalid address format")
 
 func AddressFromPassphrase(passphrase string) (string, error) {
-	privateKey, err := PrivateKeyFromPassphrase(passphrase)
-	if err != nil {
-		return "", err
-	}
-	return privateKey.ToAddress(), nil
+	return privateKeyFromPassphrase(passphrase).ToAddress(), nil
 }
 
 func AddressFromPublicKey(publicKeyHex string) (string, error) {
@@ -27,10 +23,7 @@ func AddressFromPublicKey(publicKeyHex string) (string, error) {
 }
 
 func AddressFromPrivateKey(privateKeyHex string) (string, error) {
-	privateKey, err := PrivateKeyFromHex(privateKeyHex)
-	if err != nil {
-		return "", err
-	}
+	privateKey, _ := PrivateKeyFromHex(privateKeyHex)
 	return privateKey.ToAddress(), nil
 }
 

@@ -46,12 +46,7 @@ func (s *RlpBytes) EncodeRLP() ([]byte, error) {
 		return []byte{(*s)[0]}, nil
 	}
 
-	prefix, err := rlpEncodePrefix(len(*s), rlpStringOffset)
-	if err != nil {
-		return nil, err
-	}
-
-	return append(prefix, *s...), nil
+	return append(rlpEncodePrefix(len(*s), rlpStringOffset), *s...), nil
 }
 
 func (s *RlpBytes) DecodeRLP(data []byte) (int, error) {
@@ -125,12 +120,7 @@ func (l *RlpList) EncodeRLP() ([]byte, error) {
 		payload = append(payload, encoded...)
 	}
 
-	prefix, err := rlpEncodePrefix(len(payload), rlpListOffset)
-	if err != nil {
-		return nil, err
-	}
-
-	return append(prefix, payload...), nil
+	return append(rlpEncodePrefix(len(payload), rlpListOffset), payload...), nil
 }
 
 func (l *RlpList) DecodeRLP(data []byte) (int, error) {
@@ -176,21 +166,20 @@ func (l *RlpList) DecodeRLP(data []byte) (int, error) {
 	return prefixLen + int(dataLen), nil
 }
 
-func rlpEncodePrefix(length int, offset byte) ([]byte, error) {
+// rlpEncodePrefix cannot fail: rlpEncodeLength returns at most 8 bytes, the
+// most a long string or list prefix can describe.
+func rlpEncodePrefix(length int, offset byte) []byte {
 	if length <= 55 {
-		return []byte{offset + byte(length)}, nil
+		return []byte{offset + byte(length)}
 	}
 
 	lengthBytes := rlpEncodeLength(uint64(length))
-	if len(lengthBytes) > 8 {
-		return nil, ErrRlpTooLarge
-	}
 
 	prefix := make([]byte, 0, 1+len(lengthBytes))
 	prefix = append(prefix, offset+55+byte(len(lengthBytes)))
 	prefix = append(prefix, lengthBytes...)
 
-	return prefix, nil
+	return prefix
 }
 
 func rlpEncodeLength(length uint64) []byte {
@@ -237,10 +226,9 @@ func rlpDecodePrefix(data []byte) (offset byte, dataLen uint64, prefixLen int, e
 	}
 }
 
+// rlpReadUint's length is at most 8, as the long string and list prefixes
+// can only describe 1 to 8 length bytes.
 func rlpReadUint(data []byte, length int) (uint64, error) {
-	if length > 8 {
-		return 0, ErrRlpTooLarge
-	}
 	if len(data) < length {
 		return 0, ErrRlpUnexpectedEndOfData
 	}

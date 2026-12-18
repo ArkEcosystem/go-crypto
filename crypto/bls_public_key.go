@@ -11,21 +11,11 @@ func (k *BLSPublicKey) ToHex() string {
 }
 
 func (k *BLSPublicKey) FromPassphrase(passphrase string) error {
-	privateKey, err := BLSPrivateKeyFromPassphrase(passphrase)
-	if err != nil {
-		return err
-	}
-
-	k.PublicKey = new(blst.P1Affine).From(privateKey.PrivateKey)
+	k.PublicKey = new(blst.P1Affine).From(blsSecretKeyFromPassphrase(passphrase))
 
 	return nil
 }
 
 func BLSPublicKeyFromPassphrase(passphrase string) (*BLSPublicKey, error) {
-	key := &BLSPublicKey{}
-	err := key.FromPassphrase(passphrase)
-	if err != nil {
-		return nil, err
-	}
-	return key, nil
+	return &BLSPublicKey{PublicKey: new(blst.P1Affine).From(blsSecretKeyFromPassphrase(passphrase))}, nil
 }

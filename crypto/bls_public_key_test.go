@@ -24,3 +24,13 @@ func TestManyBLSPublicKeysFromPassphrase(t *testing.T) {
 		assert.Equal(t, strings.ToLower(key.BLSPublicKey), strings.ToLower(pk.ToHex()))
 	}
 }
+
+func TestBLSPublicKeyFromPassphraseMethod(t *testing.T) {
+	validator := GetBLSValidatorFixture()
+
+	pk := &BLSPublicKey{}
+	err := pk.FromPassphrase(validator.Passphrase)
+
+	assert.NoError(t, err)
+	assert.Equal(t, strings.ToLower(validator.BLSPublicKey), strings.ToLower(pk.ToHex()))
+}
