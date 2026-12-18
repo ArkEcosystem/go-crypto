@@ -11,7 +11,7 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	b58 "github.com/btcsuite/btcutil/base58"
+	b58 "github.com/btcsuite/btcd/btcutil/base58"
 )
 
 const compactPubKeyLen = 33 // bytes

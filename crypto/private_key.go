@@ -10,11 +10,10 @@ package crypto
 import (
 	"crypto/sha256"
 	"fmt"
-	"math/big"
 
-	"github.com/btcsuite/btcd/btcec"
-	b58 "github.com/btcsuite/btcutil/base58"
-	"github.com/hbakhtiyor/schnorr"
+	b58 "github.com/btcsuite/btcd/btcutil/base58"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4/ecdsa"
 )
 
 func PrivateKeyFromPassphrase(passphrase string) (*PrivateKey, error) {
@@ -33,12 +32,12 @@ func PrivateKeyFromHex(privateKeyHex string) (*PrivateKey, error) {
 }
 
 func PrivateKeyFromBytes(bytes []byte) *PrivateKey {
-	privateKey, publicKey := btcec.PrivKeyFromBytes(btcec.S256(), bytes)
+	privateKey := secp256k1.PrivKeyFromBytes(bytes)
 
 	return &PrivateKey{
 		PrivateKey: privateKey,
 		PublicKey: &PublicKey{
-			PublicKey:    publicKey,
+			PublicKey:    privateKey.PubKey(),
 			isCompressed: true,
 			Network:      GetNetwork(),
 		},
@@ -72,13 +71,7 @@ func (privateKey *PrivateKey) ToWif() string {
 ////////////////////////////////////////////////////////////////////////////////
 
 func (privateKey *PrivateKey) SignECDSA(hash []byte) ([]byte, error) {
-	signed, err := privateKey.PrivateKey.Sign(hash)
-
-	if err != nil {
-		return nil, err
-	}
-
-	return signed.Serialize(), nil
+	return ecdsa.Sign(privateKey.PrivateKey, hash).Serialize(), nil
 }
 
 func (privateKey *PrivateKey) SignSchnorr(hash []byte) ([]byte, error) {
@@ -86,12 +79,10 @@ func (privateKey *PrivateKey) SignSchnorr(hash []byte) ([]byte, error) {
 		return nil, fmt.Errorf("SignSchnorr: message hash is %d bytes, should be 32", len(hash))
 	}
 
-	privKeyInt := new(big.Int).SetBytes(privateKey.PrivateKey.Serialize())
-
 	var hashArr [32]byte
 	copy(hashArr[:], hash)
 
-	signed, err := schnorr.Sign(privKeyInt, hashArr)
+	signed, err := schnorrSign(privateKey.PrivateKey, hashArr)
 
 	if err != nil {
 		return nil, err

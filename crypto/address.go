@@ -10,7 +10,7 @@ package crypto
 import (
 	"errors"
 
-	b58 "github.com/btcsuite/btcutil/base58"
+	b58 "github.com/btcsuite/btcd/btcutil/base58"
 )
 
 func AddressFromPassphrase(passphrase string) (string, error) {
