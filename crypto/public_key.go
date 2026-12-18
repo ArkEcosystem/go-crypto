@@ -17,11 +17,7 @@ import (
 )
 
 func PublicKeyFromPassphrase(passphrase string) (*PublicKey, error) {
-	privateKey, err := PrivateKeyFromPassphrase(passphrase)
-
-	if err != nil {
-		return nil, err
-	}
+	privateKey, _ := PrivateKeyFromPassphrase(passphrase)
 
 	return privateKey.PublicKey, nil
 }

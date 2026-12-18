@@ -17,14 +17,9 @@ import (
 )
 
 func PrivateKeyFromPassphrase(passphrase string) (*PrivateKey, error) {
-	hash := sha256.New()
-	_, err := hash.Write([]byte(passphrase))
+	hash := sha256.Sum256([]byte(passphrase))
 
-	if err != nil {
-		return nil, err
-	}
-
-	return PrivateKeyFromBytes(hash.Sum(nil)), nil
+	return PrivateKeyFromBytes(hash[:]), nil
 }
 
 func PrivateKeyFromHex(privateKeyHex string) (*PrivateKey, error) {
