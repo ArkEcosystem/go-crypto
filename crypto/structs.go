@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/btcsuite/btcd/btcec"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4"
 )
 
 type FlexToshi uint64
@@ -24,12 +24,12 @@ type Network struct {
 }
 
 type PrivateKey struct {
-	*btcec.PrivateKey
+	*secp256k1.PrivateKey
 	PublicKey *PublicKey
 }
 
 type PublicKey struct {
-	*btcec.PublicKey
+	*secp256k1.PublicKey
 	isCompressed bool
 	Network      *Network
 }
