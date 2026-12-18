@@ -42,16 +42,15 @@ func SignMessage(message string, passphrase string) (*Message, error) {
 }
 
 func (message *Message) Verify() (bool, error) {
-	publicKey, _ := PublicKeyFromBytes(HexDecode(message.PublicKey))
-
-	hash := sha256.New()
-	_, err := hash.Write([]byte(message.Message))
+	publicKey, err := PublicKeyFromBytes(HexDecode(message.PublicKey))
 
 	if err != nil {
 		return false, err
 	}
 
-	verified, _ := publicKey.Verify(HexDecode(message.Signature), hash.Sum(nil))
+	hash := sha256.Sum256([]byte(message.Message))
+
+	verified, _ := publicKey.Verify(HexDecode(message.Signature), hash[:])
 
 	return verified, nil
 }

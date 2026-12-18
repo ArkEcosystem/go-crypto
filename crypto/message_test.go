@@ -58,3 +58,18 @@ func TestMessageToJson(t *testing.T) {
 	assert := assert.New(t)
 	assert.Equal(expected, actual)
 }
+
+func TestVerifyMessageWithInvalidPublicKey(t *testing.T) {
+	fixture := GetMessageFixture()
+
+	message := &Message{
+		Message:   fixture.Data.Message,
+		PublicKey: "00",
+		Signature: fixture.Data.Signature,
+	}
+
+	verified, err := message.Verify()
+
+	assert.False(t, verified)
+	assert.Error(t, err)
+}
