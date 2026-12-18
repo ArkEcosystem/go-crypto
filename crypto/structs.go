@@ -112,12 +112,12 @@ type Message struct {
 ////////////////////////////////////////////////////////////////////////////////
 
 type TransactionAsset struct {
-	Votes []string `json:"votes,omitempty"`
-	Signature *SecondSignatureRegistrationAsset `json:"signature,omitempty"`
-	Delegate *DelegateAsset `json:"delegate,omitempty"`
-	MultiSignature *MultiSignatureRegistrationAsset `json:"multiSignature,omitempty"`
-	Ipfs string `json:"ipfs,omitempty"`
-	Payments []*MultiPaymentAsset `json:"payments,omitempty"`
+	Votes          []string                          `json:"votes,omitempty"`
+	Signature      *SecondSignatureRegistrationAsset `json:"signature,omitempty"`
+	Delegate       *DelegateAsset                    `json:"delegate,omitempty"`
+	MultiSignature *MultiSignatureRegistrationAsset  `json:"multiSignature,omitempty"`
+	Ipfs           string                            `json:"ipfs,omitempty"`
+	Payments       []*MultiPaymentAsset              `json:"payments,omitempty"`
 }
 
 type SecondSignatureRegistrationAsset struct {
@@ -129,7 +129,7 @@ type DelegateAsset struct {
 }
 
 type MultiSignatureRegistrationAsset struct {
-	Min byte `json:"min,omitempty"`
+	Min        byte     `json:"min,omitempty"`
 	PublicKeys []string `json:"publicKeys,omitempty"`
 }
 
