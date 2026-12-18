@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+### Changed
+
+- Require Go 1.26 and update dependencies
+- Use `github.com/btcsuite/btcd/btcutil/base58` instead of the archived `github.com/btcsuite/btcutil`
+
 ### Fixed
 
 - `DeserializeTransaction` returns `ErrDeserializeTruncated` for truncated data
