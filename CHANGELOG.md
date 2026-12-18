@@ -7,13 +7,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+## 3.0.0 - 2026-12-18
+
 ### Changed
 
+- **BREAKING:** The module is now `github.com/arkEcosystem/go-crypto/v3`, so imports change to `github.com/arkEcosystem/go-crypto/v3/crypto`
 - **BREAKING:** `PrivateKey` and `PublicKey` now embed `secp256k1.PrivateKey` and `secp256k1.PublicKey` from `github.com/decred/dcrd/dcrec/secp256k1/v4` instead of the `btcec` types
 - **BREAKING:** ECDSA signatures must be strictly DER encoded to verify
 - Require Go 1.26 and update dependencies
 - Replace `github.com/hbakhtiyor/schnorr` with an internal implementation of the same Schnorr signature scheme
 - Use `github.com/btcsuite/btcd/btcutil/base58` instead of the archived `github.com/btcsuite/btcutil`
+
+### Removed
+
+- **BREAKING:** HTLC transactions: `BuildHtlcLock`, `BuildHtlcClaim`, `BuildHtlcRefund`, the `HtlcLockAsset`, `HtlcLockExpirationAsset`, `HtlcClaimAsset` and `HtlcRefundAsset` types, and the HTLC transaction types and fees
 
 ## 1.0.0 - 2020-02-11
 

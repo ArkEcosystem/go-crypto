@@ -1,4 +1,4 @@
-module github.com/arkEcosystem/go-crypto
+module github.com/arkEcosystem/go-crypto/v3
 
 go 1.26.0
 
