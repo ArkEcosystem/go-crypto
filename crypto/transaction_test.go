@@ -98,5 +98,6 @@ func TestDeserializeTransactionRejectsTruncatedData(t *testing.T) {
 	shortList := "c3820102"
 
 	_, err := DeserializeTransaction(shortList)
-	assert.Error(err)
+	assert.ErrorIs(err, ErrDeserializeTruncated)
+	assert.ErrorIs(err, ErrRlpUnexpectedEndOfData)
 }

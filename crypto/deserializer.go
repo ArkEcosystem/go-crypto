@@ -2,6 +2,7 @@ package crypto
 
 import (
 	"errors"
+	"fmt"
 	"math/big"
 )
 
@@ -24,13 +25,13 @@ func DeserializeTransaction(serializedHex string) (*Transaction, error) {
 	)
 
 	if _, err := RlpDecode(serialized, list); err != nil {
+		if errors.Is(err, ErrRlpUnexpectedEndOfData) {
+			return nil, fmt.Errorf("%w: %w", ErrDeserializeTruncated, err)
+		}
 		return nil, err
 	}
 
 	items := *list
-	if len(items) < 9 {
-		return nil, ErrDeserializeTruncated
-	}
 
 	toBytes := []byte(*items[3].(*RlpBytes))
 	if len(toBytes) != 0 && len(toBytes) != AddressByteLength {
