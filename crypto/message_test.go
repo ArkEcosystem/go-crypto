@@ -90,3 +90,35 @@ func TestVerifyMessageWithInvalidPublicKey(t *testing.T) {
 	assert.False(t, verified)
 	assert.Error(t, err)
 }
+
+func TestVerifyMessageWithTamperedMessage(t *testing.T) {
+	fixture := GetMessageFixture()
+
+	message := &Message{
+		Message:   "Goodbye World",
+		PublicKey: fixture.Data.PublicKey,
+		Signature: fixture.Data.Signature,
+	}
+
+	verified, err := message.Verify()
+
+	assert.False(t, verified)
+	assert.NoError(t, err)
+}
+
+func TestVerifyMessageWithInvalidInput(t *testing.T) {
+	fixture := GetMessageFixture()
+
+	for name, message := range map[string]*Message{
+		"PublicKeyNotHex": {Message: fixture.Data.Message, PublicKey: "not hex", Signature: fixture.Data.Signature},
+		"SignatureNotHex": {Message: fixture.Data.Message, PublicKey: fixture.Data.PublicKey, Signature: "not hex"},
+		"SignatureNotDER": {Message: fixture.Data.Message, PublicKey: fixture.Data.PublicKey, Signature: "3000"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			verified, err := message.Verify()
+
+			assert.False(t, verified)
+			assert.Error(t, err)
+		})
+	}
+}

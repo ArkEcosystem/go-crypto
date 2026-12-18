@@ -9,6 +9,7 @@ package crypto
 
 import (
 	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 
 	"github.com/fatih/structs"
@@ -33,7 +34,19 @@ func SignMessage(message string, passphrase string) (*Message, error) {
 }
 
 func (message *Message) Verify() (bool, error) {
-	publicKey, err := PublicKeyFromBytes(HexDecode(message.PublicKey))
+	publicKeyBytes, err := hex.DecodeString(message.PublicKey)
+
+	if err != nil {
+		return false, err
+	}
+
+	publicKey, err := PublicKeyFromBytes(publicKeyBytes)
+
+	if err != nil {
+		return false, err
+	}
+
+	signature, err := hex.DecodeString(message.Signature)
 
 	if err != nil {
 		return false, err
@@ -41,9 +54,7 @@ func (message *Message) Verify() (bool, error) {
 
 	hash := sha256.Sum256([]byte(message.Message))
 
-	verified, _ := publicKey.Verify(HexDecode(message.Signature), hash[:])
-
-	return verified, nil
+	return publicKey.Verify(signature, hash[:])
 }
 
 func (message *Message) ToMap() map[string]interface{} {
