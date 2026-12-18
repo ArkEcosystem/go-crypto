@@ -68,13 +68,23 @@ func transferMultiSignature(t *testing.T) *Transaction {
 }
 
 func secondSignatureRegistration(t *testing.T) *Transaction {
-	return BuildSecondSignatureRegistration(
+	secondPassphrase := "This is a top secret second passphrase"
+
+	transaction := BuildSecondSignatureRegistration(
 		&Transaction{
 			Nonce: 5,
 		},
 		"This is a top secret passphrase",
-		"This is a top secret second passphrase",
+		secondPassphrase,
 	)
+
+	assert := assert.New(t)
+
+	secondPublicKey, _ := PublicKeyFromPassphrase(secondPassphrase)
+	assert.Equal(HexEncode(secondPublicKey.Serialize()), transaction.Asset.Signature.PublicKey)
+	assert.Empty(transaction.SecondSignature)
+
+	return transaction
 }
 
 func delegateRegistrationWithPassphrase(t *testing.T) *Transaction {
