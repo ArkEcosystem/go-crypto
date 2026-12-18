@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/btcsuite/btcd/btcec"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4"
 )
 
 type FlexToshi uint64
@@ -24,12 +24,12 @@ type Network struct {
 }
 
 type PrivateKey struct {
-	*btcec.PrivateKey
+	*secp256k1.PrivateKey
 	PublicKey *PublicKey
 }
 
 type PublicKey struct {
-	*btcec.PublicKey
+	*secp256k1.PublicKey
 	isCompressed bool
 	Network      *Network
 }
@@ -43,9 +43,6 @@ type TransactionTypes struct {
 	Ipfs                        uint16
 	MultiPayment                uint16
 	DelegateResignation         uint16
-	HtlcLock                    uint16
-	HtlcClaim                   uint16
-	HtlcRefund                  uint16
 }
 
 type TransactionTypeGroups struct {
@@ -62,9 +59,6 @@ type TransactionFees struct {
 	Ipfs                        FlexToshi
 	MultiPayment                FlexToshi
 	DelegateResignation         FlexToshi
-	HtlcLock                    FlexToshi
-	HtlcClaim                   FlexToshi
-	HtlcRefund                  FlexToshi
 }
 
 func (fi *FlexToshi) UnmarshalJSON(b []byte) error {
@@ -118,15 +112,12 @@ type Message struct {
 ////////////////////////////////////////////////////////////////////////////////
 
 type TransactionAsset struct {
-	Votes []string `json:"votes,omitempty"`
-	Signature *SecondSignatureRegistrationAsset `json:"signature,omitempty"`
-	Delegate *DelegateAsset `json:"delegate,omitempty"`
-	MultiSignature *MultiSignatureRegistrationAsset `json:"multiSignature,omitempty"`
-	Ipfs string `json:"ipfs,omitempty"`
-	Payments []*MultiPaymentAsset `json:"payments,omitempty"`
-	Lock *HtlcLockAsset `json:"lock,omitempty"`
-	Claim *HtlcClaimAsset `json:"claim,omitempty"`
-	Refund *HtlcRefundAsset `json:"refund,omitempty"`
+	Votes          []string                          `json:"votes,omitempty"`
+	Signature      *SecondSignatureRegistrationAsset `json:"signature,omitempty"`
+	Delegate       *DelegateAsset                    `json:"delegate,omitempty"`
+	MultiSignature *MultiSignatureRegistrationAsset  `json:"multiSignature,omitempty"`
+	Ipfs           string                            `json:"ipfs,omitempty"`
+	Payments       []*MultiPaymentAsset              `json:"payments,omitempty"`
 }
 
 type SecondSignatureRegistrationAsset struct {
@@ -138,30 +129,11 @@ type DelegateAsset struct {
 }
 
 type MultiSignatureRegistrationAsset struct {
-	Min byte `json:"min,omitempty"`
+	Min        byte     `json:"min,omitempty"`
 	PublicKeys []string `json:"publicKeys,omitempty"`
 }
 
 type MultiPaymentAsset struct {
 	Amount      FlexToshi `json:"amount,omitempty"`
 	RecipientId string    `json:"recipientId,omitempty"`
-}
-
-type HtlcLockAsset struct {
-	SecretHash string `json:"secretHash,omitempty"`
-	Expiration *HtlcLockExpirationAsset `json:"expiration,omitempty"`
-}
-
-type HtlcLockExpirationAsset struct {
-	Type uint8 `json:"type,omitempty"`
-	Value uint32 `json:"value,omitempty"`
-}
-
-type HtlcClaimAsset struct {
-	LockTransactionId string `json:"lockTransactionId,omitempty"`
-	UnlockSecret string `json:"unlockSecret,omitempty"`
-}
-
-type HtlcRefundAsset struct {
-	LockTransactionId string `json:"lockTransactionId,omitempty"`
 }

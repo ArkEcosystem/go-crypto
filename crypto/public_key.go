@@ -10,9 +10,9 @@ package crypto
 import (
 	"fmt"
 
-	"github.com/btcsuite/btcd/btcec"
-	b58 "github.com/btcsuite/btcutil/base58"
-	"github.com/hbakhtiyor/schnorr"
+	b58 "github.com/btcsuite/btcd/btcutil/base58"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4/ecdsa"
 	"golang.org/x/crypto/ripemd160"
 )
 
@@ -37,7 +37,7 @@ func PublicKeyFromHex(publicKeyHex string) (*PublicKey, error) {
 }
 
 func PublicKeyFromBytes(bytes []byte) (*PublicKey, error) {
-	publicKey, err := btcec.ParsePubKey(bytes, btcec.S256())
+	publicKey, err := secp256k1.ParsePubKey(bytes)
 
 	if err != nil {
 		return nil, err
@@ -45,7 +45,7 @@ func PublicKeyFromBytes(bytes []byte) (*PublicKey, error) {
 
 	isCompressed := false
 
-	if len(bytes) == btcec.PubKeyBytesLenCompressed {
+	if len(bytes) == secp256k1.PubKeyBytesLenCompressed {
 		isCompressed = true
 	}
 
@@ -92,7 +92,7 @@ func (publicKey *PublicKey) Verify(signature []byte, data []byte) (bool, error) 
 }
 
 func (publicKey *PublicKey) VerifyECDSA(signature []byte, data []byte) (bool, error) {
-	parsedSignature, err := btcec.ParseSignature(signature, btcec.S256())
+	parsedSignature, err := ecdsa.ParseDERSignature(signature)
 
 	if err != nil {
 		return false, err
@@ -124,8 +124,6 @@ func (publicKey *PublicKey) VerifySchnorr(signature []byte, hash []byte) (bool, 
 	if len(publicKeyBytes) != 33 {
 		return false, fmt.Errorf("VerifySchnorr: public key is %d bytes, should be 33", len(publicKeyBytes))
 	}
-	var publicKeyArr [33]byte
-	copy(publicKeyArr[:], publicKeyBytes)
 
-	return schnorr.Verify(publicKeyArr, hashArr, signatureArr)
+	return schnorrVerify(publicKey.PublicKey, hashArr, signatureArr)
 }

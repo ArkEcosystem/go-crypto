@@ -14,7 +14,7 @@ import (
 	"log"
 	"strings"
 
-	b58 "github.com/btcsuite/btcutil/base58"
+	b58 "github.com/btcsuite/btcd/btcutil/base58"
 )
 
 func writeNumberAsByte(ser *bytes.Buffer, num interface{}, name string) {
@@ -30,12 +30,12 @@ func writeNumberAsByte(ser *bytes.Buffer, num interface{}, name string) {
 func (transaction *Transaction) serialize(includeSignature bool, includeSecondSignature bool, includeMultiSignatures bool) []byte {
 	ser := new(bytes.Buffer)
 
-    transaction.serializeHeader(ser)
-    transaction.serializeVendorField(ser)
-    transaction.serializeTypeSpecific(ser)
-    transaction.serializeSignatures(ser, includeSignature, includeSecondSignature, includeMultiSignatures)
+	transaction.serializeHeader(ser)
+	transaction.serializeVendorField(ser)
+	transaction.serializeTypeSpecific(ser)
+	transaction.serializeSignatures(ser, includeSignature, includeSecondSignature, includeMultiSignatures)
 
-    return ser.Bytes()
+	return ser.Bytes()
 }
 
 func (transaction *Transaction) serializeHeader(ser *bytes.Buffer) {
@@ -87,12 +87,6 @@ func (transaction *Transaction) serializeTypeSpecific(ser *bytes.Buffer) {
 		transaction.serializeMultiPayment(ser)
 	case TRANSACTION_TYPES.DelegateResignation:
 		transaction.serializeDelegateResignation(ser)
-	case TRANSACTION_TYPES.HtlcLock:
-		transaction.serializeHtlcLock(ser)
-	case TRANSACTION_TYPES.HtlcClaim:
-		transaction.serializeHtlcClaim(ser)
-	case TRANSACTION_TYPES.HtlcRefund:
-		transaction.serializeHtlcRefund(ser)
 	}
 }
 
@@ -165,21 +159,4 @@ func (transaction *Transaction) serializeMultiPayment(ser *bytes.Buffer) {
 
 func (transaction *Transaction) serializeDelegateResignation(buffer *bytes.Buffer) {
 	// noop
-}
-
-func (transaction *Transaction) serializeHtlcLock(ser *bytes.Buffer) {
-	binary.Write(ser, binary.LittleEndian, uint64(transaction.Amount))
-	ser.Write(HexDecode(transaction.Asset.Lock.SecretHash))
-	ser.WriteByte(transaction.Asset.Lock.Expiration.Type)
-	binary.Write(ser, binary.LittleEndian, transaction.Asset.Lock.Expiration.Value)
-	ser.Write(Base58CheckDecodeFatal(transaction.RecipientId))
-}
-
-func (transaction *Transaction) serializeHtlcClaim(ser *bytes.Buffer) {
-	ser.Write(HexDecode(transaction.Asset.Claim.LockTransactionId))
-	ser.Write(HexDecode(transaction.Asset.Claim.UnlockSecret))
-}
-
-func (transaction *Transaction) serializeHtlcRefund(ser *bytes.Buffer) {
-	ser.Write(HexDecode(transaction.Asset.Refund.LockTransactionId))
 }

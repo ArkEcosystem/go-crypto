@@ -74,8 +74,8 @@ func (transaction *Transaction) VerifyMultiSignature(multiSignatureAsset *MultiS
 
 		if publicKeyIndex >= len(multiSignatureAsset.PublicKeys) {
 			return false, fmt.Errorf(
-				"VerifyMultiSignature: signer index too large: %d, total of %d " +
-				"signers have been registered",
+				"VerifyMultiSignature: signer index too large: %d, total of %d "+
+					"signers have been registered",
 				publicKeyIndex, len(multiSignatureAsset.PublicKeys))
 		}
 
@@ -96,7 +96,7 @@ func (transaction *Transaction) VerifyMultiSignature(multiSignatureAsset *MultiS
 			return true, nil
 		}
 
-		if len(transaction.Signatures) - (i + 1 - numVerified) < int(multiSignatureAsset.Min) {
+		if len(transaction.Signatures)-(i+1-numVerified) < int(multiSignatureAsset.Min) {
 			return false, fmt.Errorf(
 				"VerifyMultiSignature: less than the minimum %d signatures verified successfully",
 				multiSignatureAsset.Min)
@@ -134,12 +134,11 @@ func isSchnorrSignature(length int) bool {
 	// Logic copied from
 	// https://github.com/ArkEcosystem/core/blob/0663b0f/packages/crypto/src/transactions/deserializer.ts#L173
 	// length is in number of bytes (raw / binary)
-	return (
-	    length == 64 || // signature
-	    length == 128 || // signature + secondSignature
-		length % 65 == 0 || // `signatures` of a multi signature transaction, type != MultiSignatureRegistration (4)
-		length % 65 == 64 || // type == MultiSignatureRegistration (4)
-		length % 65 == 63) // type == MultiSignatureRegistration (4) + secondSignature
+	return (length == 64 || // signature
+		length == 128 || // signature + secondSignature
+		length%65 == 0 || // `signatures` of a multi signature transaction, type != MultiSignatureRegistration (4)
+		length%65 == 64 || // type == MultiSignatureRegistration (4)
+		length%65 == 63) // type == MultiSignatureRegistration (4) + secondSignature
 }
 
 func ECDSASignatureLen(signature []byte) int {
@@ -165,7 +164,7 @@ func (transaction *Transaction) ParseSignaturesECDSA(signatures []byte) *Transac
 
 	if !beginningMultiSignature(signatures[o:]) {
 		secondSignatureLen := ECDSASignatureLen(signatures[o:])
-		transaction.SecondSignature = HexEncode(signatures[o:o + secondSignatureLen])
+		transaction.SecondSignature = HexEncode(signatures[o : o+secondSignatureLen])
 		o += secondSignatureLen
 	}
 
@@ -174,7 +173,7 @@ func (transaction *Transaction) ParseSignaturesECDSA(signatures []byte) *Transac
 	}
 
 	if o != signaturesLen {
-		log.Fatal("All signatures parsed, but ", signaturesLen - o,
+		log.Fatal("All signatures parsed, but ", signaturesLen-o,
 			" bytes remain in the buffer: ", HexEncode(signatures))
 	}
 
@@ -187,13 +186,13 @@ func (transaction *Transaction) ParseSignaturesSchnorr(signatures []byte) *Trans
 	signaturesLen := len(signatures)
 	o := 0
 
-	canReadNonMultiSignature := func () bool {
+	canReadNonMultiSignature := func() bool {
 		remaining := signaturesLen - o
-		return remaining >= schnorrSignatureLen && remaining % 65 != 0
+		return remaining >= schnorrSignatureLen && remaining%65 != 0
 	}
 
-	readSchnorrSignature := func () string {
-		sig := HexEncode(signatures[o:o + schnorrSignatureLen])
+	readSchnorrSignature := func() string {
+		sig := HexEncode(signatures[o : o+schnorrSignatureLen])
 		o += schnorrSignatureLen
 		return sig
 	}
@@ -206,18 +205,18 @@ func (transaction *Transaction) ParseSignaturesSchnorr(signatures []byte) *Trans
 		transaction.SecondSignature = readSchnorrSignature()
 	}
 
-	if signaturesLen - o == 0 {
+	if signaturesLen-o == 0 {
 		return transaction
 	}
 
-	if (signaturesLen - o) % 65 != 0 {
-		log.Fatalf("Cannot parse Schnorr signatures: remaining bytes not multiple of 65: %d", signaturesLen - o)
+	if (signaturesLen-o)%65 != 0 {
+		log.Fatalf("Cannot parse Schnorr signatures: remaining bytes not multiple of 65: %d", signaturesLen-o)
 	}
 
 	count := (signaturesLen - o) / 65
 
 	for i := 0; i < count; i++ {
-		signaturePlusPrefix := HexEncode(signatures[o:o + 1 + schnorrSignatureLen])
+		signaturePlusPrefix := HexEncode(signatures[o : o+1+schnorrSignatureLen])
 		o += 1 + schnorrSignatureLen
 
 		transaction.Signatures = append(transaction.Signatures, signaturePlusPrefix)

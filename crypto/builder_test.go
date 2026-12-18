@@ -17,11 +17,11 @@ import (
 func transferWithPassphrase(t *testing.T) *Transaction {
 	return BuildTransfer(
 		&Transaction{
-			Amount: FlexToshi(200000000),
-			Expiration: 4333222,
-			Fee: FlexToshi(10),
-			Network: 30,
-			Nonce: 6,
+			Amount:      FlexToshi(200000000),
+			Expiration:  4333222,
+			Fee:         FlexToshi(10),
+			Network:     30,
+			Nonce:       6,
 			RecipientId: "DPXaJv1GcVpZPvxw5T4fXebqTVhFpfqyrC",
 		},
 		"LIq[ChitMOgz66RWvGP1eAY",
@@ -34,8 +34,8 @@ func transferWithSecondPassphrase(t *testing.T) *Transaction {
 
 	transaction := BuildTransfer(
 		&Transaction{
-			Amount: FlexToshi(133380000000),
-			Nonce: 5,
+			Amount:      FlexToshi(133380000000),
+			Nonce:       5,
 			RecipientId: "AXoXnFi4z1Z6aFvjEYkDVCtBGW2PaRiM25",
 			VendorField: "This is a transaction from Go",
 		},
@@ -53,11 +53,11 @@ func transferWithSecondPassphrase(t *testing.T) *Transaction {
 
 func transferMultiSignature(t *testing.T) *Transaction {
 	transaction := &Transaction{
-		Amount: FlexToshi(200000000),
-		Expiration: 4333222,
-		Fee: FlexToshi(10),
-		Network: 30,
-		Nonce: 6,
+		Amount:      FlexToshi(200000000),
+		Expiration:  4333222,
+		Fee:         FlexToshi(10),
+		Network:     30,
+		Nonce:       6,
 		RecipientId: "DPXaJv1GcVpZPvxw5T4fXebqTVhFpfqyrC",
 	}
 
@@ -120,7 +120,7 @@ func voteWithPassphrase(t *testing.T) *Transaction {
 	return BuildVote(
 		&Transaction{
 			Asset: &TransactionAsset{
-				Votes: []string{ "+034151a3ec46b5670a682b0a63394f863587d1bc97483b1b6c70eb58e7f0aed192" },
+				Votes: []string{"+034151a3ec46b5670a682b0a63394f863587d1bc97483b1b6c70eb58e7f0aed192"},
 			},
 			Nonce: 5,
 		},
@@ -135,7 +135,7 @@ func voteWithSecondPassphrase(t *testing.T) *Transaction {
 	transaction := BuildVote(
 		&Transaction{
 			Asset: &TransactionAsset{
-				Votes: []string{ "+034151a3ec46b5670a682b0a63394f863587d1bc97483b1b6c70eb58e7f0aed192" },
+				Votes: []string{"+034151a3ec46b5670a682b0a63394f863587d1bc97483b1b6c70eb58e7f0aed192"},
 			},
 			Nonce: 5,
 		},
@@ -205,9 +205,9 @@ func multiPaymentWithPassphrase(t *testing.T) *Transaction {
 		&Transaction{
 			Asset: &TransactionAsset{
 				Payments: []*MultiPaymentAsset{
-					{ Amount: FlexToshi(111222), RecipientId: "DHKxXag9PjfjHBbPg3HQS5WCaQZdgDf6yi" },
-					{ Amount: FlexToshi(222333), RecipientId: "DBzGiUk8UVjB2dKCfGRixknB7Ki3Zhqthp" },
-					{ Amount: FlexToshi(333444), RecipientId: "DFa7vn1LvWAyTuVDrQUr5NKaM73cfjx2Cp" },
+					{Amount: FlexToshi(111222), RecipientId: "DHKxXag9PjfjHBbPg3HQS5WCaQZdgDf6yi"},
+					{Amount: FlexToshi(222333), RecipientId: "DBzGiUk8UVjB2dKCfGRixknB7Ki3Zhqthp"},
+					{Amount: FlexToshi(333444), RecipientId: "DFa7vn1LvWAyTuVDrQUr5NKaM73cfjx2Cp"},
 				},
 			},
 			Nonce: 5,
@@ -221,58 +221,7 @@ func delegateResignationWithPassphrase(t *testing.T) *Transaction {
 	return BuildDelegateResignation(
 		&Transaction{
 			Amount: FlexToshi(0),
-			Nonce: 5,
-		},
-		"This is a top secret passphrase",
-		"",
-	)
-}
-
-func htlcLockWithPassphrase(t *testing.T) *Transaction {
-	return BuildHtlcLock(
-		&Transaction{
-			Asset: &TransactionAsset{
-				Lock: &HtlcLockAsset{
-					SecretHash: "ca270216d522f0aa774edea7ad3c7440e8214f2625da0edbc948b28a0d3f5ead",
-					Expiration: &HtlcLockExpirationAsset{
-						Type: 2,
-						Value: 111222333,
-					},
-				},
-			},
-			Nonce: 5,
-			RecipientId: "DPXaJv1GcVpZPvxw5T4fXebqTVhFpfqyrC",
-		},
-		"This is a top secret passphrase",
-		"",
-	)
-}
-
-func htlcClaimWithPassphrase(t *testing.T) *Transaction {
-	return BuildHtlcClaim(
-		&Transaction{
-			Asset: &TransactionAsset{
-				Claim: &HtlcClaimAsset{
-					LockTransactionId: "d25c84e544bafc1d1bed9538c67b4275b0b79f49ef6b8677b31a709650442fe9",
-					UnlockSecret: "7a5d646b6d604e466e6e395554767431606c5d434a5b466f68635261714e685a",
-				},
-			},
-			Nonce: 5,
-		},
-		"This is a top secret passphrase",
-		"",
-	)
-}
-
-func htlcRefundWithPassphrase(t *testing.T) *Transaction {
-	return BuildHtlcRefund(
-		&Transaction{
-			Asset: &TransactionAsset{
-				Refund: &HtlcRefundAsset{
-					LockTransactionId: "d25c84e544bafc1d1bed9538c67b4275b0b79f49ef6b8677b31a709650442fe9",
-				},
-			},
-			Nonce: 5,
+			Nonce:  5,
 		},
 		"This is a top secret passphrase",
 		"",
@@ -281,29 +230,26 @@ func htlcRefundWithPassphrase(t *testing.T) *Transaction {
 
 func TestBuild(t *testing.T) {
 	for builderName, buildTransaction := range map[string]func(*testing.T) *Transaction{
-		"TransferWithPassphrase": transferWithPassphrase,
-		"TransferWithSecondPassphrase": transferWithSecondPassphrase,
-		"SecondSignatureRegistration": secondSignatureRegistration,
-		"DelegateRegistrationWithPassphrase": delegateRegistrationWithPassphrase,
+		"TransferWithPassphrase":                   transferWithPassphrase,
+		"TransferWithSecondPassphrase":             transferWithSecondPassphrase,
+		"SecondSignatureRegistration":              secondSignatureRegistration,
+		"DelegateRegistrationWithPassphrase":       delegateRegistrationWithPassphrase,
 		"DelegateRegistrationWithSecondPassphrase": delegateRegistrationWithSecondPassphrase,
-		"VoteWithPassphrase": voteWithPassphrase,
-		"VoteWithSecondPassphrase": voteWithSecondPassphrase,
-		"UnvoteVoteWithPassphrase": unvoteVoteWithPassphrase,
+		"VoteWithPassphrase":                       voteWithPassphrase,
+		"VoteWithSecondPassphrase":                 voteWithSecondPassphrase,
+		"UnvoteVoteWithPassphrase":                 unvoteVoteWithPassphrase,
 		"MultiSignatureRegistrationWithPassphrase": multiSignatureRegistrationWithPassphrase,
-		"IpfsWithPassphrase": ipfsWithPassphrase,
-		"MultiPaymentWithPassphrase": multiPaymentWithPassphrase,
-		"DelegateResignationWithPassphrase": delegateResignationWithPassphrase,
-		"HtlcLockWithPassphrase": htlcLockWithPassphrase,
-		"HtlcClaimWithPassphrase": htlcClaimWithPassphrase,
-		"HtlcRefundWithPassphrase": htlcRefundWithPassphrase,
+		"IpfsWithPassphrase":                       ipfsWithPassphrase,
+		"MultiPaymentWithPassphrase":               multiPaymentWithPassphrase,
+		"DelegateResignationWithPassphrase":        delegateResignationWithPassphrase,
 	} {
 		for signatureTypeString, signatureType := range map[string]int{
-			"ECDSA": SIGNATURE_TYPE_ECDSA,
+			"ECDSA":   SIGNATURE_TYPE_ECDSA,
 			"Schnorr": SIGNATURE_TYPE_SCHNORR,
 		} {
 			CONFIG_SIGNATURE_TYPE = signatureType
 
-			test := func (t *testing.T) {
+			test := func(t *testing.T) {
 				transaction := buildTransaction(t)
 
 				assert := assert.New(t)
@@ -319,7 +265,7 @@ func TestBuild(t *testing.T) {
 
 	CONFIG_SIGNATURE_TYPE = SIGNATURE_TYPE_SCHNORR
 
-	test := func (t *testing.T) {
+	test := func(t *testing.T) {
 		transaction := transferMultiSignature(t)
 
 		assert := assert.New(t)
@@ -338,4 +284,3 @@ func TestBuild(t *testing.T) {
 
 	t.Run("TransferMultiSignature-Schnorr", test)
 }
-

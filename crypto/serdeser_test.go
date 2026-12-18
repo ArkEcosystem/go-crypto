@@ -43,11 +43,11 @@ func TestSerDeser(t *testing.T) {
 	files, _ := filepath.Glob(directory + "*/*.json")
 
 	for _, file := range files {
-		test := func (t *testing.T) {
+		test := func(t *testing.T) {
 			commonSerDeserTest(t, file)
 		}
 
-		subTestName := file[len(directory):len(file) - len(".json")]
+		subTestName := file[len(directory) : len(file)-len(".json")]
 
 		t.Run(subTestName, test)
 	}
