@@ -18,7 +18,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Fixed
 
 - `GetEpoch` returns the network epoch as a Unix timestamp instead of always returning 0
-- `Message.Verify` returns an error for an invalid public key instead of panicking
+- `Message.Verify` returns an error for an invalid public key or signature instead of panicking or exiting
+- `BuildSecondSignatureRegistration` no longer signs the transaction with the second passphrase being registered
+- `GetFee` returns `0` for a transaction type without a configured fee instead of panicking, and `SetFee` accepts any transaction type
 
 ## 1.0.0 - 2020-02-11
 

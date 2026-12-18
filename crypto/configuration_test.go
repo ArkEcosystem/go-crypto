@@ -33,3 +33,19 @@ func TestSetFee(t *testing.T) {
 
 	assert.Equal(t, FlexToshi(123), GetFee(TRANSACTION_TYPES.Transfer))
 }
+
+func TestGetFeeForUnknownType(t *testing.T) {
+	assert.Equal(t, FlexToshi(0), GetFee(8))
+}
+
+func TestSetFeeForUnknownType(t *testing.T) {
+	original := append([]FlexToshi{}, CONFIG_FEES...)
+	t.Cleanup(func() { CONFIG_FEES = original })
+
+	SetFee(10, FlexToshi(456))
+
+	assert := assert.New(t)
+	assert.Equal(FlexToshi(456), GetFee(10))
+	assert.Equal(FlexToshi(0), GetFee(9))
+	assert.Equal(TRANSACTION_FEES.Transfer, GetFee(TRANSACTION_TYPES.Transfer))
+}

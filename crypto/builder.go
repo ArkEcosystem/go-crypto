@@ -105,7 +105,8 @@ func BuildSecondSignatureRegistration(transaction *Transaction, passphrase strin
 		},
 	}
 
-	return buildSignedTransaction(transaction, passphrase, secondPassphrase)
+	// The second passphrase is only being registered here, so the transaction is signed with the first passphrase only
+	return buildSignedTransaction(transaction, passphrase, "")
 }
 
 /** Set all fields and sign a TransactionTypes.DelegateRegistration transaction.

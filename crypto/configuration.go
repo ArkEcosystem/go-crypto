@@ -34,10 +34,19 @@ func SetNetwork(network *Network) {
 	CONFIG_NETWORK = network
 }
 
+// GetFee returns the configured fee for the transaction type, or 0 if none is configured
 func GetFee(transactionType uint16) FlexToshi {
+	if int(transactionType) >= len(CONFIG_FEES) {
+		return 0
+	}
+
 	return CONFIG_FEES[transactionType]
 }
 
 func SetFee(transactionType uint16, value FlexToshi) {
+	if missing := int(transactionType) - len(CONFIG_FEES) + 1; missing > 0 {
+		CONFIG_FEES = append(CONFIG_FEES, make([]FlexToshi, missing)...)
+	}
+
 	CONFIG_FEES[transactionType] = value
 }
