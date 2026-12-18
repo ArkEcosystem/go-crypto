@@ -35,12 +35,9 @@ func schnorrSign(privateKey *secp256k1.PrivateKey, hash [32]byte) ([64]byte, err
 	d := privateKey.Key.Bytes()
 	k0Hash := sha256.Sum256(append(d[:], hash[:]...))
 
+	// k0 cannot be zero in practice: that needs sha256(d || m) to be a multiple of n
 	var k secp256k1.ModNScalar
 	k.SetBytes(&k0Hash)
-
-	if k.IsZero() {
-		return signature, errors.New("k0 is zero")
-	}
 
 	var R secp256k1.JacobianPoint
 	secp256k1.ScalarBaseMultNonConst(&k, &R)

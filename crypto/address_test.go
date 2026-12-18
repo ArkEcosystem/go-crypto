@@ -30,3 +30,12 @@ func TestValidateAddress(t *testing.T) {
 	assert.True(ValidateAddress(fixture.Data.Address))
 	assert.False(ValidateAddress("_"))
 }
+
+func TestValidateAddressWithDifferentNetwork(t *testing.T) {
+	useNetwork(t, NETWORKS_MAINNET)
+
+	valid, err := ValidateAddress(GetIdentityFixture().Data.Address)
+
+	assert.False(t, valid)
+	assert.EqualError(t, err, "network version mismatch")
+}

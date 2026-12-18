@@ -14,7 +14,7 @@ import (
 )
 
 func TestSignMessage(t *testing.T) {
-	CONFIG_SIGNATURE_TYPE = SIGNATURE_TYPE_ECDSA
+	useSignatureType(t, SIGNATURE_TYPE_ECDSA)
 
 	fixture := GetMessageFixture()
 
@@ -27,6 +27,8 @@ func TestSignMessage(t *testing.T) {
 }
 
 func TestVerifyMessage(t *testing.T) {
+	useSignatureType(t, SIGNATURE_TYPE_ECDSA)
+
 	fixture := GetMessageFixture()
 
 	message, _ := SignMessage(fixture.Data.Message, fixture.Passphrase)
@@ -36,6 +38,8 @@ func TestVerifyMessage(t *testing.T) {
 }
 
 func TestMessageToMap(t *testing.T) {
+	useSignatureType(t, SIGNATURE_TYPE_ECDSA)
+
 	fixture := GetMessageFixture()
 
 	message, _ := SignMessage(fixture.Data.Message, fixture.Passphrase)
@@ -48,6 +52,8 @@ func TestMessageToMap(t *testing.T) {
 }
 
 func TestMessageToJson(t *testing.T) {
+	useSignatureType(t, SIGNATURE_TYPE_ECDSA)
+
 	fixture := GetMessageFixture()
 
 	message, _ := SignMessage(fixture.Data.Message, fixture.Passphrase)
@@ -57,4 +63,30 @@ func TestMessageToJson(t *testing.T) {
 
 	assert := assert.New(t)
 	assert.Equal(expected, actual)
+}
+
+func TestSignMessageWithUnknownSignatureType(t *testing.T) {
+	useSignatureType(t, 99)
+
+	fixture := GetMessageFixture()
+
+	message, err := SignMessage(fixture.Data.Message, fixture.Passphrase)
+
+	assert.Nil(t, message)
+	assert.EqualError(t, err, "Sign: unknown signature type configured: 99")
+}
+
+func TestVerifyMessageWithInvalidPublicKey(t *testing.T) {
+	fixture := GetMessageFixture()
+
+	message := &Message{
+		Message:   fixture.Data.Message,
+		PublicKey: "00",
+		Signature: fixture.Data.Signature,
+	}
+
+	verified, err := message.Verify()
+
+	assert.False(t, verified)
+	assert.Error(t, err)
 }

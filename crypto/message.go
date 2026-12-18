@@ -15,20 +15,11 @@ import (
 )
 
 func SignMessage(message string, passphrase string) (*Message, error) {
-	privateKey, err := PrivateKeyFromPassphrase(passphrase)
+	privateKey, _ := PrivateKeyFromPassphrase(passphrase)
 
-	if err != nil {
-		return nil, err
-	}
+	hash := sha256.Sum256([]byte(message))
 
-	hash := sha256.New()
-	_, err = hash.Write([]byte(message))
-
-	if err != nil {
-		return nil, err
-	}
-
-	signature, err := privateKey.Sign(hash.Sum(nil))
+	signature, err := privateKey.Sign(hash[:])
 
 	if err != nil {
 		return nil, err
@@ -42,16 +33,15 @@ func SignMessage(message string, passphrase string) (*Message, error) {
 }
 
 func (message *Message) Verify() (bool, error) {
-	publicKey, _ := PublicKeyFromBytes(HexDecode(message.PublicKey))
-
-	hash := sha256.New()
-	_, err := hash.Write([]byte(message.Message))
+	publicKey, err := PublicKeyFromBytes(HexDecode(message.PublicKey))
 
 	if err != nil {
 		return false, err
 	}
 
-	verified, _ := publicKey.Verify(HexDecode(message.Signature), hash.Sum(nil))
+	hash := sha256.Sum256([]byte(message.Message))
+
+	verified, _ := publicKey.Verify(HexDecode(message.Signature), hash[:])
 
 	return verified, nil
 }
@@ -63,9 +53,5 @@ func (message *Message) ToMap() map[string]interface{} {
 func (message *Message) ToJson() (string, error) {
 	jason, err := json.Marshal(message)
 
-	if err != nil {
-		return "", err
-	}
-
-	return string(jason), nil
+	return string(jason), err
 }
