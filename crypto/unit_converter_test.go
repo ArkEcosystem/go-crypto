@@ -220,3 +220,16 @@ func TestGweiToArk(t *testing.T) {
 		assert.Equal(c.expected, GweiToArk(c.value))
 	}
 }
+
+func TestParseUnitsWithoutIntegerPart(t *testing.T) {
+	value, err := ParseUnits(".5", UnitArk)
+
+	assert.NoError(t, err)
+	assert.Equal(t, "500000000000000000", value.String())
+}
+
+func TestFormatUnitsUnsupportedUnitErrors(t *testing.T) {
+	_, err := FormatUnits(big.NewInt(1), "unknown")
+
+	assert.ErrorIs(t, err, ErrUnsupportedUnit)
+}

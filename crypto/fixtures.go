@@ -3,7 +3,6 @@ package crypto
 import (
 	"encoding/json"
 	"fmt"
-	"log"
 	"os"
 )
 
@@ -11,7 +10,7 @@ func GetFile(path string) string {
 	data, err := os.ReadFile(path)
 
 	if err != nil {
-		log.Fatalf("Cannot read file %s: %s", path, err)
+		fatalf("Cannot read file %s: %s", path, err)
 	}
 
 	return string(data)

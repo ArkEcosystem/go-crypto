@@ -8,11 +8,7 @@ import (
 )
 
 func LegacyAddressFromPassphrase(passphrase string, pubKeyHash byte) (string, error) {
-	privateKey, err := PrivateKeyFromPassphrase(passphrase)
-	if err != nil {
-		return "", err
-	}
-	return LegacyAddressFromPrivateKey(privateKey, pubKeyHash)
+	return LegacyAddressFromPrivateKey(privateKeyFromPassphrase(passphrase), pubKeyHash)
 }
 
 func LegacyAddressFromPublicKey(publicKey string, pubKeyHash byte) (string, error) {

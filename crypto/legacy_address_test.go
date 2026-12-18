@@ -63,3 +63,15 @@ func TestValidateLegacyAddressFailsWithDecodingError(t *testing.T) {
 
 	assert.False(ValidateLegacyAddress("invalid", legacyPubKeyHash))
 }
+
+func TestLegacyAddressFromPublicKeyInvalidHexErrors(t *testing.T) {
+	_, err := LegacyAddressFromPublicKey("not-hex", 0x1e)
+
+	assert.Error(t, err)
+}
+
+func TestValidateLegacyAddressFailsWithWrongPayloadLength(t *testing.T) {
+	// Base58Check encoding of 10 zero bytes with version 0x1e, which is a
+	// valid encoding but not a 20-byte address hash.
+	assert.False(t, ValidateLegacyAddress("qgRtTb5pnoQTqTiMgZQt", 0x1e))
+}

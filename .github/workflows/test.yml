@@ -41,5 +41,14 @@ jobs:
             - name: Test
               run: go test ./... -race -coverprofile=profile.out -covermode=atomic
 
+            - name: Check coverage
+              run: |
+                  coverage=$(go tool cover -func=profile.out | awk '/^total:/ {print $3}')
+                  echo "Total coverage: $coverage"
+                  if [ "$coverage" != "100.0%" ]; then
+                      echo "Coverage must be 100.0%"
+                      exit 1
+                  fi
+
             - name: Codecov
               run: bash <(curl -s https://codecov.io/bash) -t ${{ secrets.CODECOV_TOKEN }}

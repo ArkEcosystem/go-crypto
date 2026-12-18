@@ -15,10 +15,7 @@ func personalSignHash(message string) []byte {
 }
 
 func SignMessage(message string, passphrase string) (*Message, error) {
-	privateKey, err := PrivateKeyFromPassphrase(passphrase)
-	if err != nil {
-		return nil, err
-	}
+	privateKey := privateKeyFromPassphrase(passphrase)
 
 	sig := privateKey.Sign(personalSignHash(message))
 
@@ -50,9 +47,5 @@ func (message *Message) ToMap() map[string]interface{} {
 func (message *Message) ToJson() (string, error) {
 	jason, err := json.Marshal(message)
 
-	if err != nil {
-		return "", err
-	}
-
-	return string(jason), nil
+	return string(jason), err
 }

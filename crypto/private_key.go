@@ -26,8 +26,14 @@ type EcdsaSignature struct {
 }
 
 func PrivateKeyFromPassphrase(passphrase string) (*PrivateKey, error) {
+	return privateKeyFromPassphrase(passphrase), nil
+}
+
+// privateKeyFromPassphrase is PrivateKeyFromPassphrase for internal callers,
+// which cannot fail.
+func privateKeyFromPassphrase(passphrase string) *PrivateKey {
 	hash := sha256.Sum256([]byte(passphrase))
-	return PrivateKeyFromBytes(hash[:]), nil
+	return PrivateKeyFromBytes(hash[:])
 }
 
 func PrivateKeyFromHex(privateKeyHex string) (*PrivateKey, error) {
@@ -54,11 +60,7 @@ func PrivateKeyFromWif(wif string) (*PrivateKey, error) {
 }
 
 func WIFFromPassphrase(passphrase string) (string, error) {
-	privateKey, err := PrivateKeyFromPassphrase(passphrase)
-	if err != nil {
-		return "", err
-	}
-	return privateKey.ToWif(), nil
+	return privateKeyFromPassphrase(passphrase).ToWif(), nil
 }
 
 func PrivateKeyFromBytes(bytes []byte) *PrivateKey {

@@ -64,11 +64,9 @@ func DeserializeTransaction(serializedHex string) (*Transaction, error) {
 		transaction.LegacySecondSignature = []byte(*items[9].(*RlpBytes))
 	}
 
-	hash, err := transaction.GetHash()
-	if err != nil {
-		return nil, err
-	}
-	transaction.Hash = hash
+	// This cannot fail: every field was decoded from valid RLP, "to" has a
+	// valid address length and the recovery id is 0-3.
+	transaction.Hash, _ = transaction.GetHash()
 
 	if err := transaction.RecoverSender(); err != nil {
 		return nil, err

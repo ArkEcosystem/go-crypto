@@ -118,3 +118,56 @@ func TestEncodeBatchTransferData(t *testing.T) {
 	require.NoError(err)
 	assert.True(IsBatchTransfer(data))
 }
+
+func TestEncodeDataRejectsInvalidInput(t *testing.T) {
+	valid := testAddress(0x01)
+	invalid := "not-an-address"
+	one := big.NewInt(1)
+	negative := big.NewInt(-1)
+
+	for name, test := range map[string]struct {
+		encode func() ([]byte, error)
+		err    error
+	}{
+		"vote with invalid validator": {
+			func() ([]byte, error) { return EncodeVoteData(invalid) }, ErrAbiInvalidAddress,
+		},
+		"validator registration with invalid registrant": {
+			func() ([]byte, error) { return EncodeValidatorRegistrationData(testPassphrase, invalid) }, ErrInvalidProofOfPossession,
+		},
+		"validator update with invalid registrant": {
+			func() ([]byte, error) { return EncodeValidatorUpdateData(testPassphrase, invalid) }, ErrInvalidProofOfPossession,
+		},
+		"multi-payment with invalid address": {
+			func() ([]byte, error) { return EncodeMultiPaymentData([]string{invalid}, []*big.Int{one}) }, ErrAbiInvalidAddress,
+		},
+		"multi-payment with negative amount": {
+			func() ([]byte, error) { return EncodeMultiPaymentData([]string{valid}, []*big.Int{negative}) }, ErrAbiNegativeUint,
+		},
+		"token transfer with invalid recipient": {
+			func() ([]byte, error) { return EncodeTokenTransferData(invalid, one) }, ErrAbiInvalidAddress,
+		},
+		"token transfer with negative amount": {
+			func() ([]byte, error) { return EncodeTokenTransferData(valid, negative) }, ErrAbiNegativeUint,
+		},
+		"approve with negative amount": {
+			func() ([]byte, error) { return EncodeApproveContractData(negative) }, ErrAbiNegativeUint,
+		},
+		"batch transfer with invalid token": {
+			func() ([]byte, error) { return EncodeBatchTransferData(invalid, []string{valid}, []*big.Int{one}) }, ErrAbiInvalidAddress,
+		},
+		"batch transfer with invalid recipient": {
+			func() ([]byte, error) { return EncodeBatchTransferData(valid, []string{invalid}, []*big.Int{one}) }, ErrAbiInvalidAddress,
+		},
+		"batch transfer with negative amount": {
+			func() ([]byte, error) { return EncodeBatchTransferData(valid, []string{valid}, []*big.Int{negative}) }, ErrAbiNegativeUint,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			data, err := test.encode()
+
+			assert.ErrorIs(t, err, test.err)
+			assert.Nil(t, data)
+		})
+	}
+}

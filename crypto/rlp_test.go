@@ -246,3 +246,34 @@ func TestRlpDecodeWrongTypeError(t *testing.T) {
 	_, err = RlpDecode(encoded, &decoded)
 	assert.ErrorIs(err, ErrRlpUnsupportedType)
 }
+
+func TestRlpEncodeListWithInvalidItemErrors(t *testing.T) {
+	_, err := RlpEncode(NewRlpList(NewRlpBigInt(big.NewInt(-1))))
+
+	assert.ErrorIs(t, err, ErrRlpNegativeBigInt)
+}
+
+func TestRlpDecodeBigIntWrongTypeError(t *testing.T) {
+	_, err := RlpDecode([]byte{0xc0}, &RlpBigInt{})
+
+	assert.ErrorIs(t, err, ErrRlpUnsupportedType)
+}
+
+func TestRlpDecodeListErrors(t *testing.T) {
+	for name, test := range map[string]struct {
+		data []byte
+		err  error
+	}{
+		"empty data":                      {[]byte{}, ErrRlpUnexpectedEndOfData},
+		"string instead of list":          {[]byte{0x83, 'a', 'b', 'c'}, ErrRlpUnsupportedType},
+		"list shorter than its prefix":    {[]byte{0xc5, 0x01}, ErrRlpUnexpectedEndOfData},
+		"long list missing its length":    {[]byte{0xf8}, ErrRlpUnexpectedEndOfData},
+		"item is a truncated long string": {[]byte{0xc1, 0xb8}, ErrRlpUnexpectedEndOfData},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := RlpDecode(test.data, NewRlpList())
+
+			assert.ErrorIs(t, err, test.err)
+		})
+	}
+}

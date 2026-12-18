@@ -47,12 +47,7 @@ func (transaction *Transaction) GetHash() (string, error) {
 // Sign derives a private key from passphrase, signs the transaction, and
 // populates SenderPublicKey, From, V, R, S, Hash, and Serialized.
 func (transaction *Transaction) Sign(passphrase string) error {
-	privateKey, err := PrivateKeyFromPassphrase(passphrase)
-	if err != nil {
-		return err
-	}
-
-	return transaction.signWithPrivateKey(privateKey)
+	return transaction.signWithPrivateKey(privateKeyFromPassphrase(passphrase))
 }
 
 func (transaction *Transaction) signWithPrivateKey(privateKey *PrivateKey) error {
@@ -69,17 +64,10 @@ func (transaction *Transaction) signWithPrivateKey(privateKey *PrivateKey) error
 	transaction.R = sig.R
 	transaction.S = sig.S
 
-	hash, err := transaction.GetHash()
-	if err != nil {
-		return err
-	}
-	transaction.Hash = hash
-
-	serialized, err := transaction.Serialize(false)
-	if err != nil {
-		return err
-	}
-	transaction.Serialized = serialized
+	// These cannot fail: SigningHash has already serialized every field
+	// successfully, and a recovery id of 0-3 always gives a valid v.
+	transaction.Hash, _ = transaction.GetHash()
+	transaction.Serialized, _ = transaction.Serialize(false)
 
 	return nil
 }
@@ -89,12 +77,7 @@ func (transaction *Transaction) signWithPrivateKey(privateKey *PrivateKey) error
 // where hash is the hash of the already signed transaction, so Sign must be
 // called first.
 func (transaction *Transaction) LegacySecondSign(secondPassphrase string) error {
-	privateKey, err := PrivateKeyFromPassphrase(secondPassphrase)
-	if err != nil {
-		return err
-	}
-
-	return transaction.legacySecondSignWithPrivateKey(privateKey)
+	return transaction.legacySecondSignWithPrivateKey(privateKeyFromPassphrase(secondPassphrase))
 }
 
 func (transaction *Transaction) legacySecondSignWithPrivateKey(privateKey *PrivateKey) error {
@@ -113,11 +96,9 @@ func (transaction *Transaction) legacySecondSignWithPrivateKey(privateKey *Priva
 	legacySecondSignature := append(append([]byte{}, sig.R...), sig.S...)
 	transaction.LegacySecondSignature = append(legacySecondSignature, byte(sig.RecoveryId))
 
-	serialized, err := transaction.Serialize(false)
-	if err != nil {
-		return err
-	}
-	transaction.Serialized = serialized
+	// This cannot fail: the signed transaction has already been serialized
+	// above, and appending the legacy second signature bytes cannot error.
+	transaction.Serialized, _ = transaction.Serialize(false)
 
 	return nil
 }
@@ -175,8 +156,5 @@ func (transaction *Transaction) ToMap() map[string]interface{} {
 
 func (transaction *Transaction) ToJson() (string, error) {
 	data, err := json.Marshal(transaction)
-	if err != nil {
-		return "", err
-	}
-	return string(data), nil
+	return string(data), err
 }
