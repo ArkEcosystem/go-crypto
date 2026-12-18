@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Replace `github.com/hbakhtiyor/schnorr` with an internal implementation of the same Schnorr signature scheme
 - Use `github.com/btcsuite/btcd/btcutil/base58` instead of the archived `github.com/btcsuite/btcutil`
 
+### Fixed
+
+- `GetEpoch` returns the network epoch as a Unix timestamp instead of always returning 0
+
 ## 1.0.0 - 2020-02-11
 
 ### Added
