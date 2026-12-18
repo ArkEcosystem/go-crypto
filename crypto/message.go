@@ -1,6 +1,7 @@
 package crypto
 
 import (
+	"encoding/hex"
 	"encoding/json"
 	"strconv"
 
@@ -27,12 +28,22 @@ func SignMessage(message string, passphrase string) (*Message, error) {
 }
 
 func (message *Message) Verify() (bool, error) {
-	publicKey, err := PublicKeyFromBytes(HexDecode(message.PublicKey))
+	publicKeyBytes, err := hex.DecodeString(message.PublicKey)
 	if err != nil {
 		return false, err
 	}
 
-	sig, err := EcdsaSignatureFromBytes(HexDecode(message.Signature))
+	publicKey, err := PublicKeyFromBytes(publicKeyBytes)
+	if err != nil {
+		return false, err
+	}
+
+	sigBytes, err := hex.DecodeString(message.Signature)
+	if err != nil {
+		return false, err
+	}
+
+	sig, err := EcdsaSignatureFromBytes(sigBytes)
 	if err != nil {
 		return false, err
 	}

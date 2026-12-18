@@ -73,6 +73,28 @@ func TestMessageVerifyInvalidSignatureErrors(t *testing.T) {
 	assert.False(t, verified)
 }
 
+func TestMessageVerifyNonHexPublicKeyErrors(t *testing.T) {
+	fixture := GetMessageFixture()
+
+	message := &Message{PublicKey: "not hex", Signature: fixture.Data.Signature, Message: fixture.Data.Message}
+
+	verified, err := message.Verify()
+
+	assert.Error(t, err)
+	assert.False(t, verified)
+}
+
+func TestMessageVerifyNonHexSignatureErrors(t *testing.T) {
+	fixture := GetMessageFixture()
+
+	message := &Message{PublicKey: fixture.Data.PublicKey, Signature: "not hex", Message: fixture.Data.Message}
+
+	verified, err := message.Verify()
+
+	assert.Error(t, err)
+	assert.False(t, verified)
+}
+
 func TestMessageToMap(t *testing.T) {
 	message := &Message{PublicKey: "public key", Signature: "signature", Message: "message"}
 
