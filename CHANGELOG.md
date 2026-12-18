@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Fixed
 
 - `DeserializeTransaction` returns `ErrDeserializeTruncated` for truncated data
+- `Message.Verify` returns an error for a public key or signature that is not valid hex instead of exiting
 
 ## 1.0.0 - 2020-02-11
 
