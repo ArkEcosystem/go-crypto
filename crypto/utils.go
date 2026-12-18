@@ -16,6 +16,9 @@ import (
 	b58 "github.com/btcsuite/btcd/btcutil/base58"
 )
 
+// fatalf logs the message and exits. Tests replace it to check failures without exiting.
+var fatalf = log.Fatalf
+
 func Byte2Hex(data byte) string {
 	return fmt.Sprintf("%x", data)
 }
@@ -32,7 +35,7 @@ func HexDecode(data string) []byte {
 	result, err := hex.DecodeString(data)
 
 	if err != nil {
-		log.Fatal(err.Error())
+		fatalf("%s", err)
 	}
 
 	return result
@@ -42,7 +45,7 @@ func Base58CheckDecodeFatal(data string) []byte {
 	decoded, version, err := b58.CheckDecode(data)
 
 	if err != nil {
-		log.Fatal(err.Error())
+		fatalf("%s", err)
 	}
 
 	return append([]byte{version}, decoded...)

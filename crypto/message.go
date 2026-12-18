@@ -15,20 +15,11 @@ import (
 )
 
 func SignMessage(message string, passphrase string) (*Message, error) {
-	privateKey, err := PrivateKeyFromPassphrase(passphrase)
+	privateKey, _ := PrivateKeyFromPassphrase(passphrase)
 
-	if err != nil {
-		return nil, err
-	}
+	hash := sha256.Sum256([]byte(message))
 
-	hash := sha256.New()
-	_, err = hash.Write([]byte(message))
-
-	if err != nil {
-		return nil, err
-	}
-
-	signature, err := privateKey.Sign(hash.Sum(nil))
+	signature, err := privateKey.Sign(hash[:])
 
 	if err != nil {
 		return nil, err
@@ -62,9 +53,5 @@ func (message *Message) ToMap() map[string]interface{} {
 func (message *Message) ToJson() (string, error) {
 	jason, err := json.Marshal(message)
 
-	if err != nil {
-		return "", err
-	}
-
-	return string(jason), nil
+	return string(jason), err
 }

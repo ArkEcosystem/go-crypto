@@ -11,14 +11,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/ioutil"
-	"log"
 )
 
 func GetFile(path string) string {
 	data, err := ioutil.ReadFile(path)
 
 	if err != nil {
-		log.Fatalf("Cannot read file %s: %s", path, err)
+		fatalf("Cannot read file %s: %s", path, err)
 	}
 
 	return string(data)

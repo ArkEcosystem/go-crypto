@@ -11,7 +11,6 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"log"
 
 	"github.com/fatih/structs"
 )
@@ -168,13 +167,8 @@ func (transaction *Transaction) ParseSignaturesECDSA(signatures []byte) *Transac
 		o += secondSignatureLen
 	}
 
-	if o == signaturesLen {
-		return transaction
-	}
-
 	if o != signaturesLen {
-		log.Fatal("All signatures parsed, but ", signaturesLen-o,
-			" bytes remain in the buffer: ", HexEncode(signatures))
+		fatalf("All signatures parsed, but %d bytes remain in the buffer: %s", signaturesLen-o, HexEncode(signatures))
 	}
 
 	return transaction
@@ -210,7 +204,7 @@ func (transaction *Transaction) ParseSignaturesSchnorr(signatures []byte) *Trans
 	}
 
 	if (signaturesLen-o)%65 != 0 {
-		log.Fatalf("Cannot parse Schnorr signatures: remaining bytes not multiple of 65: %d", signaturesLen-o)
+		fatalf("Cannot parse Schnorr signatures: remaining bytes not multiple of 65: %d", signaturesLen-o)
 	}
 
 	count := (signaturesLen - o) / 65
@@ -248,9 +242,5 @@ func (transaction *Transaction) ToMap() map[string]interface{} {
 func (transaction *Transaction) ToJson() (string, error) {
 	jason, err := json.Marshal(transaction)
 
-	if err != nil {
-		return "", err
-	}
-
-	return string(jason), nil
+	return string(jason), err
 }

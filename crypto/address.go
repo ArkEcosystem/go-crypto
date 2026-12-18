@@ -14,11 +14,7 @@ import (
 )
 
 func AddressFromPassphrase(passphrase string) (string, error) {
-	privateKey, err := PrivateKeyFromPassphrase(passphrase)
-
-	if err != nil {
-		return "", err
-	}
+	privateKey, _ := PrivateKeyFromPassphrase(passphrase)
 
 	return privateKey.ToAddress(), nil
 }

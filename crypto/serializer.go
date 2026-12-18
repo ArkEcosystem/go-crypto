@@ -11,7 +11,6 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"log"
 	"strings"
 
 	b58 "github.com/btcsuite/btcd/btcutil/base58"
@@ -21,7 +20,7 @@ func writeNumberAsByte(ser *bytes.Buffer, num interface{}, name string) {
 	numInt := num.(int)
 
 	if numInt > 0xFF {
-		log.Fatal("Cannot serialize: max supported", name, "is 256. Provided:", num)
+		fatalf("Cannot serialize: max supported %s is 255. Provided: %d", name, numInt)
 	}
 
 	ser.WriteByte(uint8(numInt))
@@ -44,7 +43,7 @@ func (transaction *Transaction) serializeHeader(ser *bytes.Buffer) {
 	if transaction.Version == 2 {
 		ser.WriteByte(transaction.Version)
 	} else {
-		log.Fatal("Serialization is only implemented for version 2 transactions")
+		fatalf("Serialization is only implemented for version 2 transactions")
 	}
 
 	if transaction.Network == 0 {
