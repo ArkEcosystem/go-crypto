@@ -15,10 +15,10 @@ import (
 )
 
 const compactPubKeyLen = 33 // bytes
-const addressLen = 21 // bytes
+const addressLen = 21       // bytes
 
 func deserializeAddress(serialized []byte, offset int) (address string, offsetAfter int) {
-	addressRaw := serialized[offset:offset + addressLen]
+	addressRaw := serialized[offset : offset+addressLen]
 
 	addressVersion := addressRaw[0]
 	addressHash := addressRaw[1:]
@@ -56,7 +56,7 @@ func deserializeHeader(transaction *Transaction) int {
 	vendorFieldLength := transaction.Serialized[58:59][0]
 
 	if vendorFieldLength > 0 {
-		transaction.VendorField = string(transaction.Serialized[59:59 + vendorFieldLength])
+		transaction.VendorField = string(transaction.Serialized[59 : 59+vendorFieldLength])
 	}
 
 	typeSpecificOffset := int(59 + vendorFieldLength)
@@ -102,10 +102,10 @@ func deserializeCommon(transaction *Transaction) *Transaction {
 func deserializeTransfer(typeSpecificOffset int, transaction *Transaction) *Transaction {
 	o := typeSpecificOffset
 
-	transaction.Amount = FlexToshi(binary.LittleEndian.Uint64(transaction.Serialized[o:o + 8]))
+	transaction.Amount = FlexToshi(binary.LittleEndian.Uint64(transaction.Serialized[o : o+8]))
 	o += 8
 
-	transaction.Expiration = binary.LittleEndian.Uint32(transaction.Serialized[o:o + 4])
+	transaction.Expiration = binary.LittleEndian.Uint32(transaction.Serialized[o : o+4])
 	o += 4
 
 	transaction.RecipientId, o = deserializeAddress(transaction.Serialized, o)
@@ -116,7 +116,7 @@ func deserializeTransfer(typeSpecificOffset int, transaction *Transaction) *Tran
 func deserializeSecondSignatureRegistration(typeSpecificOffset int, transaction *Transaction) *Transaction {
 	transaction.Asset = &TransactionAsset{
 		Signature: &SecondSignatureRegistrationAsset{
-			PublicKey: HexEncode(transaction.Serialized[typeSpecificOffset:typeSpecificOffset + compactPubKeyLen]),
+			PublicKey: HexEncode(transaction.Serialized[typeSpecificOffset : typeSpecificOffset+compactPubKeyLen]),
 		},
 	}
 
@@ -131,7 +131,7 @@ func deserializeDelegateRegistration(typeSpecificOffset int, transaction *Transa
 
 	transaction.Asset = &TransactionAsset{
 		Delegate: &DelegateAsset{
-			Username: string(transaction.Serialized[o:o + usernameLen]),
+			Username: string(transaction.Serialized[o : o+usernameLen]),
 		},
 	}
 	o += usernameLen
@@ -152,7 +152,7 @@ func deserializeVote(typeSpecificOffset int, transaction *Transaction) *Transact
 		voteType := transaction.Serialized[o]
 		o++
 
-		delegatePublicKeyHex := HexEncode(transaction.Serialized[o:o + compactPubKeyLen])
+		delegatePublicKeyHex := HexEncode(transaction.Serialized[o : o+compactPubKeyLen])
 		o += compactPubKeyLen
 
 		pfx := "+"
@@ -180,7 +180,7 @@ func deserializeMultiSignatureRegistration(typeSpecificOffset int, transaction *
 	o++
 
 	for i := 0; i < count; i++ {
-		keyHex := HexEncode(transaction.Serialized[o:o + compactPubKeyLen])
+		keyHex := HexEncode(transaction.Serialized[o : o+compactPubKeyLen])
 		o += compactPubKeyLen
 
 		transaction.Asset.MultiSignature.PublicKeys =
@@ -198,9 +198,9 @@ func deserializeIpfs(typeSpecificOffset int, transaction *Transaction) *Transact
 
 	o := typeSpecificOffset
 
-	length := int(transaction.Serialized[o + 1])
+	length := int(transaction.Serialized[o+1])
 
-	ipfsHash := transaction.Serialized[o:o + 2 + length]
+	ipfsHash := transaction.Serialized[o : o+2+length]
 	o += 2 + length
 
 	transaction.Asset = &TransactionAsset{
@@ -213,7 +213,7 @@ func deserializeIpfs(typeSpecificOffset int, transaction *Transaction) *Transact
 func deserializeMultiPayment(typeSpecificOffset int, transaction *Transaction) *Transaction {
 	o := typeSpecificOffset
 
-	numRecipients := binary.LittleEndian.Uint16(transaction.Serialized[o:o + 2])
+	numRecipients := binary.LittleEndian.Uint16(transaction.Serialized[o : o+2])
 	o += 2
 
 	transaction.Asset = &TransactionAsset{}
@@ -221,7 +221,7 @@ func deserializeMultiPayment(typeSpecificOffset int, transaction *Transaction) *
 	for i := uint16(0); i < numRecipients; i++ {
 		payment := &MultiPaymentAsset{}
 
-		payment.Amount = FlexToshi(binary.LittleEndian.Uint64(transaction.Serialized[o:o + 8]))
+		payment.Amount = FlexToshi(binary.LittleEndian.Uint64(transaction.Serialized[o : o+8]))
 		o += 8
 
 		payment.RecipientId, o = deserializeAddress(transaction.Serialized, o)
